@@ -1,0 +1,29 @@
+import {useEffect,useMemo,useState} from 'react';
+import {useSignalClock} from './EncodingControls';
+import {DynamicNatDiagram} from './DynamicNatScene';
+import DynamicNatNotes from './DynamicNatNotes';
+import {DYNAMIC_NAT_DEFAULT,DYNAMIC_NAT_PHASES,dynamicNatPreset,dynamicNatRun,dynamicNatFrame,dynamicNatCaption} from './dynamicNatModel';
+import type {DynamicNatConfig,DynamicNatPreset} from './dynamicNatModel';
+const presets:[DynamicNatPreset,string][]=[['normal','2 个地址，A 释放后 C 重试'],['held','2 个地址，保留 A 的映射'],['expanded','3 个地址，C 首次就能转换'],['one','1 个地址，观察谁先占用']];
+const groups=[{title:'① 认识资源',start:0,end:2},{title:'② A 与 B 分配并送出',start:2,end:8},{title:'③ 池满与 A 的回包',start:8,end:12},{title:'④ 释放、重试与交付',start:12,end:18}];
+export default function DynamicNatLab(){
+ const [config,setConfig]=useState<DynamicNatConfig>(DYNAMIC_NAT_DEFAULT),[preset,setPreset]=useState<DynamicNatPreset|null>('normal'),[stepMode,setStepMode]=useState(true),clock=useSignalClock(72),run=useMemo(()=>dynamicNatRun(config),[config]);
+ const phase=Math.min(17,Math.floor(clock.position/4)),p=clock.position>=72?1:Math.min(1,(clock.position-phase*4)/3.76),frame=dynamicNatFrame(run,phase,p);
+ useEffect(()=>{if(stepMode&&clock.running&&p===1)clock.seek(phase*4+3.999);},[stepMode,clock.running,p,phase,clock.seek]);
+ function change(next:Partial<DynamicNatConfig>){setConfig(c=>({...c,...next}));setPreset(null);clock.reset();}
+ function choose(id:DynamicNatPreset){setConfig(dynamicNatPreset(id));setPreset(id);clock.reset();}
+ function play(){if(stepMode&&p===1)clock.seek(phase*4);clock.toggle();}
+ return <>
+  <div className="route-presets" role="group" aria-label="动态 NAT 对比预设">{presets.map(([id,label])=><button key={id} aria-pressed={preset===id} className={preset===id?'selected':''} onClick={()=>choose(id)}>{label}</button>)}</div>
+  <section className="static-nat-conditions dynamic-nat-conditions"><div><h2>先预测：谁能拿到外部地址？</h2><p>本节固定不启用 overload。同一时刻，每个完整外部 IP 只给一台内部主机建立有效对应；已有主机可复用其对应。</p></div><fieldset><legend>改变池容量与释放事件</legend><label>外部地址数量<select aria-label="外部地址数量" value={config.poolSize} onChange={e=>change({poolSize:+e.target.value as 1|2|3})}><option value="1">1 个：192.0.2.100</option><option value="2">2 个：.100—.101</option><option value="3">3 个：.100—.102</option></select></label><label><input type="checkbox" checked={config.releaseA} onChange={e=>change({releaseA:e.target.checked})}/>第 13 步模拟 A 空闲并满足老化条件后释放</label><p>勾选表示跳过等待，不是让设备几秒后强制回收仍在使用的地址。</p></fieldset></section>
+  <section className="experiment route-experiment dynamic-nat-experiment"><div className="experiment-heading"><h2>分配 → 用尽 → 释放 → 再分配</h2><span>{phase+1} / 18 步</span></div><div className="nat-diagram-scroll"><svg viewBox="0 0 1080 407" role="img" aria-label={'动态 NAT 第 '+(phase+1)+' 步：'+DYNAMIC_NAT_PHASES[phase]}><DynamicNatDiagram run={run} phase={phase} p={p}/></svg></div>
+   <div className={'route-result '+(frame.blocked?'is-warning':'')} aria-live="polite"><strong>{DYNAMIC_NAT_PHASES[phase]}</strong><p>{dynamicNatCaption(run,phase)}</p></div>
+   <div className="nat-receipts dynamic-nat-receipts"><span>A 收到所选回包：<strong>{frame.aReceived?'已收到':'尚未收到'}</strong></span><span>B 请求到服务器：<strong>{frame.bAtServer?'已到达':'尚未到达'}</strong></span><span>C 首次请求到服务器：<strong>{frame.firstCAtServer?'已到达':'尚未到达'}</strong></span><span>C 再次请求到服务器：<strong>{frame.retryCAtServer?'已到达':'尚未到达'}</strong></span><span>C 收到再次访问的回包：<strong>{frame.cReceived?'已收到':'尚未收到'}</strong></span></div>
+   <div className="static-nat-playback"><div className="arp-controls"><button disabled={phase===0} onClick={()=>clock.seek(Math.max(0,phase-1)*4+3.999)}>← 上一步</button><button className="primary" onClick={play}>{clock.running?'暂停过程':stepMode&&p===1?'重播本步':'播放过程'}</button><button disabled={phase===17} onClick={()=>clock.seek((phase+1)*4)}>下一步 →</button><button onClick={()=>clock.seek(phase*4)}>重看这一步</button><button onClick={clock.reset}>重新开始</button><label>速度<select aria-label="动态 NAT 动画速度" value={clock.speed} onChange={e=>clock.setSpeed(+e.target.value)}><option value=".65">慢一点</option><option value="1">正常</option><option value="1.4">快一点</option></select></label></div><label className="static-nat-step-mode"><input type="checkbox" checked={stepMode} onChange={e=>{setStepMode(e.target.checked);clock.seek(phase*4);}}/>每步结束暂停，便于逐步讲解</label><p>默认每步动作完成就暂停。可直接点选下方步骤查看完成状态；回看会重建那个时刻的池和映射，不混入后面的释放结果。</p></div>
+   <div className="static-nat-stages dynamic-nat-stages">{groups.map(group=><div key={group.title}><h3>{group.title}</h3><nav aria-label={group.title}>{DYNAMIC_NAT_PHASES.slice(group.start,group.end).map((title,i)=>{const index=group.start+i;return <button key={title} className={phase===index?'selected':''} aria-current={phase===index?'step':undefined} onClick={()=>clock.seek(index*4+3.999)}><span>{index+1}</span>{title}</button>;})}</nav></div>)}</div>
+  </section>
+  <section className="nat-table dynamic-nat-table" aria-label="R1 当前动态一对一转换表"><div><h2>此刻谁在使用哪个地址？</h2><span>空闲 {frame.free.length} / {run.pool.length} 个 · 按内部 IP 对应</span></div><div className="route-table-scroll"><table><thead><tr><th>内部主机</th><th>Inside local · 内部本地</th><th>Inside global · 内部全局</th><th>本节 TCP 端口</th></tr></thead><tbody>{frame.table.length?frame.table.map(row=><tr key={row.client} data-dynamic-nat-binding={row.client}><td>{row.client}</td><td>{row.inside}</td><td>{row.outside}</td><td>52000 → 52000 · 保留</td></tr>):<tr><td colSpan={4}>当前没有动态一对一映射。池已配置，不等于已为主机建表。</td></tr>}</tbody></table></div><p>这里把基本 IP 对应与本轮端口观察合并展示，便于讲课，不是 show ip nat translations 的原样终端输出。实际设备可能显示 --- 基础行及流量扩展行；一个主机不因多发几条通信就必然多占一个基本映射地址。</p></section>
+  <div className="source-note"><strong>看的是“地址池”，不是 DHCP 发地址</strong><p>所有电脑网卡始终使用各自私有 IP，网关始终是 192.168.10.1。号码卡与信封是教学比喻：R1 改写经过它的报文。A 的释放仅在第 13 步的条件满足后发生，第一次失败的 C 报文不会被自动重放。</p></div>
+  <DynamicNatNotes poolSize={config.poolSize}/>
+ </>;
+}

@@ -1,6 +1,6 @@
 计算机网络科普动画 · 独立图片素材（2026-10-05）
 
-objects 文件夹是网页实际使用的图片库，共 36 张透明 PNG。
+objects 文件夹是网页实际使用的图片库，共 37 张透明 PNG。
 电脑、服务器、交换机、路由器、卫星终端、水晶头、压线钳、测线仪、铺缆船、登陆站、埋缆机器人、卷盘、人物、信封、认路本等均独立保存，便于以后替换或再次编辑。
 测线仪主机与远端另行拆分；动画中的灯号由程序逐路绘制。
 
@@ -19,3 +19,5 @@ generation-prompts.json 保存最初生成提示词；single-object-prompts.json
 网页中点击分镜旁的图片可放大查看，并阅读该物件的说明。
 src/storyArtData.ts 管理分镜与图片对应关系；src/storyArtSources.ts 管理独立文件；src/StoryArt.tsx 负责显示与放大。
 这些图片已嵌入构建输出 release 文件夹中的“计算机网络原理实验室.html”离线成品；携带成品时无需另带素材文件夹。
+
+2026-10-24：新增独立透明底 networkRouter.png，内置 image_gen 生成的路由器拓扑符号；生成与修改要求记录于 network-router-prompt.json。不是 2911 实物照片，端口数量以实验接线表为准。router.png 继续专用于无线接入场景；switch.png 专用于二层交换角色。

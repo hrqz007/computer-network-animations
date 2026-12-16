@@ -1,0 +1,228 @@
+.action-story {
+  max-width: 1040px;
+  margin: 12px auto 30px;
+  padding: clamp(12px, 2vw, 24px);
+  border: 1px solid #c6d7c7;
+  border-radius: 18px;
+  background: #fffef9;
+  box-shadow: 0 8px 26px #244d3410;
+  color: #193f43;
+}
+.action-head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.action-head > span {
+  color: #337166;
+  flex-shrink: 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+.action-head h2 {
+  font-size: clamp(1.2rem, 2.4vw, 1.85rem);
+  line-height: 1.4;
+  margin: 0;
+}
+.action-stage {
+  background: linear-gradient(135deg, #fff8e9, #eef4e8);
+  border: 1px solid #d6e2cf;
+  border-radius: 12px;
+  overflow: auto;
+}
+.action-stage > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 410px;
+  margin: auto;
+}
+.action-stage text {
+  font-family: inherit;
+}
+.action-cue {
+  font-weight: 650;
+  color: #146b5c;
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  margin: 12px 0 10px;
+  line-height: 1.6;
+}
+.action-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-top: 1px solid #d6dfd4;
+  padding-top: 12px;
+}
+.action-controls button {
+  min-height: 38px;
+}
+.action-controls .action-primary {
+  background: #07685f;
+  border-color: #07685f;
+  min-width: 126px;
+}
+.action-controls label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+.action-progress {
+  flex: 1 1 130px;
+}
+.action-progress input {
+  width: 100%;
+  accent-color: #08796b;
+}
+.action-body {
+  margin: 12px 0;
+  font-size: 1.02rem;
+  color: #435b51;
+  line-height: 1.75;
+}
+.action-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 6px;
+}
+.action-steps button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #f2f5eb;
+  border: 1px solid #d1ddca;
+  border-radius: 7px;
+  text-align: left;
+  padding: 7px 9px;
+  font-size: 0.88rem;
+  color: #3f5b4b;
+  line-height: 1.45;
+}
+.action-steps button > span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #dce6d6;
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  font-size: 0.8rem;
+}
+.action-steps button[aria-current="step"] {
+  background: #e0eee3;
+  border-color: #4c8e72;
+  color: #0d5548;
+  font-weight: 650;
+}
+.action-steps button[aria-current="step"] > span {
+  background: #0e6c5c;
+  color: white;
+}
+.action-questions {
+  margin-top: 15px;
+}
+.action-practice {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+.action-zoom-button {
+  display: none;
+}
+.suite:has(.action-story) .suite-intro {
+  margin-top: 12px;
+  margin-bottom: 10px;
+}
+.suite:has(.action-story) .suite-intro h1 {
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+}
+.suite:has(.action-story) .suite-intro p,
+.suite:has(.action-story) .detail-page-title,
+.suite:has(.action-story) .ip-learning-path,
+.suite:has(.action-story) .lesson-nav:has(a:only-child) {
+  display: none;
+}
+.suite:has(.action-story) .first-page-title {
+  display: inline;
+}
+.first-page-title {
+  display: none;
+}
+@media (max-width: 620px) {
+  .action-head {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .action-head > span {
+    font-size: 0.82rem;
+  }
+  .action-story {
+    padding: 10px;
+  }
+  .action-controls {
+    gap: 6px;
+  }
+  .action-controls button {
+    padding: 6px 8px;
+  }
+  .action-controls .action-primary {
+    min-width: 105px;
+  }
+  .action-progress {
+    flex-basis: 160px;
+  }
+  .action-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .action-steps button {
+    font-size: 0.82rem;
+  }
+  .action-zoom-button {
+    display: block;
+    font-size: 0.8rem;
+    padding: 4px 7px;
+    margin: 5px 0 0 auto;
+  }
+  .action-stage.action-zoom > svg {
+    min-width: 740px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .action-story * {
+    scroll-behavior: auto;
+  }
+}
+.action-head {
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.action-head h2 {
+  flex: 1 1 380px;
+}
+.action-object {
+  width: 64px;
+  flex: 0 0 64px;
+}
+.action-object svg {
+  display: block;
+  width: 64px;
+  height: 50px;
+}
+@media (max-width: 620px) {
+  .action-head h2 {
+    flex-basis: 220px;
+  }
+  .action-object {
+    width: 45px;
+    flex-basis: 45px;
+  }
+  .action-object svg {
+    width: 45px;
+    height: 36px;
+  }
+}

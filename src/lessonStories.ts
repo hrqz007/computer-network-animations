@@ -1,17 +1,83 @@
+import {aggregationStory} from './aggregationLesson';
+import {wifiStory} from './wifiLesson';
+import {compareStory} from './transportCompareLesson';
+import {vpnStory} from './vpnLesson';
+import {hsrpStory} from './hsrpLesson';
+import {ipv6Story} from './ipv6Lesson';
+import {aclStory} from './aclLesson';
+import {interVlanStory} from './interVlanLesson';
+import {journeyStories} from './journeyLesson';
+import {emailStory} from './emailLesson';
+import {ftpStory} from './ftpLesson';
+import {httpStory} from './httpLesson';
+import {dhcpStory} from './dhcpLesson';
+import {dhcpRelayStory} from './dhcpRelayLesson';
+import {dnsStory} from './dnsLesson';
+import {congestionStory} from './tcpCongestionLesson';
+import {flowStory} from './tcpFlowLesson';
+import {reliableStory} from './reliableLesson';
+import {teardownStory} from './teardownLesson';
+import {handshakeStory} from './handshakeLesson';
+import {portsStory} from './portsLesson';
+import {fragmentStory} from './fragmentLesson';
 import {vlanStory} from './vlanLesson';
 import {stpStory} from './stpLesson';
 import {channelStory} from './channelLesson';
 import {ipStories} from './ipLesson';
+import {arpStory} from './arpLesson';
+import {routingStory} from './routingLesson';
+import {staticRouteStory} from './staticRouteLesson';
+import {ripStory} from './ripLesson';
+import {ripCampusStory} from './ripCampusLesson';
+import {ospfStory} from './ospfLesson';
+import {icmpStory} from './icmpLesson';
+import {natStory} from './natLesson';
+import {staticNatStory} from './staticNatLesson';
+import {dynamicNatStory} from './dynamicNatLesson';
+import {arpAttackStory} from './arpAttackLesson';
 export type LessonScene={title:string;body:string;cue:string};
 export type LessonStory={title:string;lead:string;scenes:LessonScene[];question:{title:string;choices:string[];correct:number;why:string};terms:[string,string][];boundary:string};
 const s=(title:string,body:string,cue:string):LessonScene=>({title,body,cue});
 const q=(title:string,choices:string[],correct:number,why:string)=>({title,choices,correct,why});
 const lesson=(title:string,lead:string,scenes:LessonScene[],question:LessonStory['question'],terms:LessonStory['terms'],boundary:string):LessonStory=>({title,lead,scenes,question,terms,boundary});
 export const lessonStories:Record<string,LessonStory>={
+ 'wifi/connect':wifiStory,
+ 'comparison/udp-tcp':compareStory,
+ 'vpn/tunnel':vpnStory,
+ 'hsrp/failover':hsrpStory,
+ 'routing/aggregate':aggregationStory,
+ 'ipv6/address':ipv6Story,
+ 'acl/filter':aclStory,
+ 'intervlan/svi':interVlanStory,
+ ...journeyStories,
+ 'dns/resolve':dnsStory,
+ 'dhcp/lease':dhcpStory,
+ 'dhcp/relay':dhcpRelayStory,
+ 'http/page':httpStory,
+ 'ftp/transfer':ftpStory,
+ 'email/journey':emailStory,
+ 'tcp/handshake':handshakeStory,
+ 'tcp/teardown':teardownStory,
+ 'tcp/congestion':congestionStory,
+ 'tcp/flow':flowStory,
+ 'tcp/reliable':reliableStory,
+ 'endpoints/ports':portsStory,
+ 'datagram/fragment':fragmentStory,
  'vlan/isolation':vlanStory,
  'stp/tree':stpStory,
  'etherchannel/bundle':channelStory,
  ...ipStories,
+ 'arp/resolution':arpStory,
+ 'routing/lookup':routingStory,
+ 'routing/static':staticRouteStory,
+ 'routing/rip':ripStory,
+ 'routing/rip-campus':ripCampusStory,
+ 'routing/ospf':ospfStory,
+ 'icmp/trace':icmpStory,
+ 'nat/pat':natStory,
+ 'nat/static':staticNatStory,
+ 'nat/dynamic':dynamicNatStory,
+ 'arp/spoofing':arpAttackStory,
  'twisted/wiring':lesson('八根线，怎样站对位置？','先固定看插头的方向，再看橙、绿两对怎样换位。',[
  s('先把插头朝向放对。','金属触点朝向自己，线缆朝下，卡扣在背面。从左到右，依次是 1—8 号。','先认方向，再数引脚'),
  s('先认识 T568B 这支队伍。','从左到右：白橙、橙、白绿、蓝、白蓝、绿、白棕、棕。颜色相近的两根是一对，但不一定挨在一起。','注意绿色线对占 3、6'),

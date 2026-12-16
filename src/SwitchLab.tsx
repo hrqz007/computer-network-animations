@@ -1,3 +1,6 @@
+import LearningModes from './LearningModes';
+import type {LearningMode} from './LearningModes';
+import ActionStory from './ActionStory';
 import {useMemo,useState,useRef} from 'react';
 import {Stage,Fact} from './AdvancedUI';
 import {useSignalClock} from './EncodingControls';
@@ -6,7 +9,6 @@ import {SWITCH_HOSTS,SWITCH_MAC,SWITCH_AGING,destinationMac,processLearningFrame
 import type {SwitchHost,SwitchDestination,SwitchTopology,MacEntry,LearningFrame,SwitchResult} from './switchModel';
 import SwitchDiagram from './SwitchDiagram';
 import SwitchNotes from './SwitchNotes';
-import SwitchStory from './SwitchStory';
 
 const steps=['准备一帧','进入交换机','学习源 MAC','查询目的 MAC','选择出口','转发帧','主机判断'];
 const decisionNames={unknown:'未知单播 → 泛洪',known:'已知单播 → 定向转发',broadcast:'广播帧 → 泛洪',filter:'目的也在入端口 → 过滤'};
@@ -66,7 +68,12 @@ function SwitchExperiment(){
  </aside></div>;
 }
 export default function SwitchLab(){
- const [mode,setMode]=useState<'story'|'lab'>('story'),start=useRef<HTMLDivElement>(null);
- function changeMode(next:'story'|'lab'){setMode(next);start.current?.scrollIntoView({behavior:'smooth',block:'start'});}
- return <><div className="switch-mode" ref={start} aria-label="学习方式"><button aria-pressed={mode==='story'} className={mode==='story'?'active':''} onClick={()=>changeMode('story')}>先看送信故事</button><button aria-pressed={mode==='lab'} className={mode==='lab'?'active':''} onClick={()=>changeMode('lab')}>自由实验（进阶）</button><span>第一次学，从左边开始就好。</span></div>{mode==='story'?<SwitchStory onPractice={()=>changeMode('lab')}/>:<SwitchExperiment/>}<SwitchNotes/></>;
+ const [mode,setMode]=useState<LearningMode>('story'),start=useRef<HTMLDivElement>(null);
+ function changeMode(next:LearningMode){
+  setMode(next);
+  requestAnimationFrame(()=>start.current?.scrollIntoView({behavior:'instant',block:'start'}));
+ }
+ return <div ref={start}><LearningModes mode={mode} onChange={changeMode}/>
+  {mode==='story'?<ActionStory lessonKey="switching/learning" onPractice={()=>changeMode('lab')}/>:<><SwitchExperiment/><SwitchNotes/></>}
+ </div>;
 }

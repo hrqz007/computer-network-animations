@@ -1,3 +1,4 @@
+import networkRouter from './assets/story/objects/networkRouter.png?inline';
 import type {ArtId} from './storyArtData';
 import laptop from './assets/story/objects/laptop.png?inline';
 import server from './assets/story/objects/server.png?inline';
@@ -38,4 +39,4 @@ import load from './assets/story/objects/load.png?inline';
 import starlinkRender from './assets/story/objects/satellite.png?inline';
 import starlinkPhoto from './assets/story/objects/satellite.png?inline';
 import aircraftPhoto from './assets/story/objects/airplane.png?inline';
-export const artSources:Record<ArtId,string>={laptop,server,switch:switchImage,router,phone,terminal,plug,pliers,twisted,tester,testerMain,testerRemote,coax,seaCable,ship,landing,satellite,airplane,gateway,dataCenter,studentA,studentB,studentC,envelope,parcel,notebook,scope,fiber,walkie,tower,mux,serialCable,burialRobot,cableReel,wall,load,starlinkRender,starlinkPhoto,aircraftPhoto};
+export const artSources:Record<ArtId,string>={networkRouter,laptop,server,switch:switchImage,router,phone,terminal,plug,pliers,twisted,tester,testerMain,testerRemote,coax,seaCable,ship,landing,satellite,airplane,gateway,dataCenter,studentA,studentB,studentC,envelope,parcel,notebook,scope,fiber,walkie,tower,mux,serialCable,burialRobot,cableReel,wall,load,starlinkRender,starlinkPhoto,aircraftPhoto};

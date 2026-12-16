@@ -5,9 +5,10 @@ export function useSignalClock(units:number){
  useEffect(()=>{if(!playing||position>=units)return;let last=performance.now();const id=setInterval(()=>{const now=performance.now(),delta=Math.min(.15,(now-last)/1000);last=now;setPosition(t=>Math.min(units,t+delta*speed/1.2));},40);return()=>clearInterval(id);},[playing,speed,units,position>=units]);
  const running=playing&&position<units;
  function reset(){setPlaying(false);setPosition(0);}
+ function replay(){setPosition(0);setPlaying(true);}
  function seek(t:number){setPlaying(false);setPosition(Math.min(units,Math.max(0,t)));}
  function toggle(){if(position>=units)setPosition(0);setPlaying(!running);}
- return {position,running,speed,units,reset,seek,toggle,setSpeed};
+ return {position,running,speed,units,reset,seek,toggle,replay,setSpeed};
 }
 export type SignalClock=ReturnType<typeof useSignalClock>;
 export function SignalPlayback({clock,symbols=false}:{clock:SignalClock;symbols?:boolean}){return <div className="encoding-playback"><div className="playback"><button className="primary" onClick={clock.toggle}>{clock.running?'暂停动画':'播放动画'}</button><button onClick={()=>clock.seek(Math.floor(clock.position+1+1e-7))}>下一{symbols?'码元':'比特'}</button><button onClick={clock.reset}>重新开始</button><button onClick={()=>clock.seek(clock.units)}>看完整波形</button><label className="speed-label">播放速度<select aria-label="播放速度" value={clock.speed} onChange={e=>clock.setSpeed(+e.target.value)}><option value=".5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select></label></div><label className="timeline"><span>演示进度</span><input type="range" aria-label="演示进度" min="0" max={clock.units} step=".01" value={clock.position} onChange={e=>clock.seek(+e.target.value)}/><span>{Math.floor(clock.position)} / {clock.units}</span></label></div>}

@@ -1,0 +1,36 @@
+import {memo} from 'react';
+import {ArtSprite} from './StoryArt';
+import {Label} from './StoryVisuals';
+import type {SceneProps} from './StoryVisuals';
+import {COMPARE_DATA,COMPARE_FIRST,compareFrame,compareNext,compareStream,compareStoryRun} from './transportCompareModel';
+import type {CompareStep} from './transportCompareModel';
+const teal='#347a77',gold='#ac7c2f',red='#b15345';
+export const TransportCompareDiagram=memo(function TransportCompareDiagram({step:s,p}:{step:CompareStep;p:number}){
+ const q=Math.max(0,Math.min(1,p)),state=compareFrame(s,q),m=s.motion,next=compareNext(state.tcpReceived),stream=compareStream(state.tcpReceived),read=state.tcpReads.join(''),pending=stream.slice(read.length),ready=state.client==='ESTABLISHED'&&state.server==='ESTABLISHED';
+ const packet=(tcp:boolean,y:number)=>{if(!m||!(tcp?m.tcp:m.udp))return null;if(m.kind==='timer')return <g><Label x={425} y={y-42} size={14}>等待重传计时器</Label><rect x="280" y={y-22} width="300" height="15" rx="7" fill="#e5d8bc"/><rect data-compare-timer x="280" y={y-22} width={300*q} height="15" rx="7" fill={gold}/></g>;
+ if(m.kind==='launch')return <g>{[0,1,2].map(i=><g key={i} data-compare-launch={tcp?'tcp'+i:'udp'+i} transform={`translate(${220+Math.max(0,Math.min(1,q*1.4-i*.16))*460} ${y-45})`}><ArtSprite art="envelope" x={-18} y={-15} w={36} h={30}/><Label x={0} y={-21} size={12}>{COMPARE_DATA[i]}</Label></g>)}</g>;
+ const fraction=m.drop?q*.5:q,x=m.reverse?710-490*fraction:220+490*fraction,control=m.kind==='ack'||m.kind==='handshake'||m.kind==='application',label=control?m.label:tcp?`${COMPARE_DATA[m.id??0]} · Seq=${COMPARE_FIRST+(m.id??0)*2}`:`${COMPARE_DATA[m.id??0]} · 数据报 #${(m.id??0)+1}`;
+ return <g data-compare-packet={tcp?'tcp':'udp'} transform={`translate(${x} ${y-16})`}><ArtSprite art={control?'envelope':'parcel'} x={-25} y={-22} w={50} h={44}/><rect x="-88" y="-53" width="176" height="24" rx="9" fill={tcp?'#d8eae2':'#fff0cf'}/><Label x={0} y={-36} size={12}>{label}</Label>{q>=1&&(m.drop||m.corrupt)&&<><path d="M-22-20L24 22M24-20L-22 22" stroke={red} strokeWidth="5"/><Label x={0} y={40} size={12} color={red}>{m.drop?'途中丢失':'校验丢弃'}</Label></>}</g>;
+ };
+ return <g data-compare-scene={s.key} data-compare-progress={q.toFixed(3)} data-compare-status={state.status} data-compare-next={next} data-compare-ack={state.ackReceived} data-compare-udp={state.udpReceived.join(',')} data-compare-stream={stream} data-compare-read={read} data-compare-error={state.tcpError}>
+ <rect width="1200" height="790" rx="24" fill="#f6f1e6"/><rect x="22" y="18" width="1156" height="59" rx="16" fill="#dfe9df"/><Label x={42} y={44} anchor="start" size={21}>同一份资料，两种传输服务</Label><Label x={42} y={65} anchor="start" size={12}>{s.chapter}</Label><Label x={1155} y={48} anchor="end" size={14}>机制对照 · 不按动画时长排名</Label>
+ {[{y:91,h:271,tcp:true,name:'TCP · 有序字节流',color:teal},{y:376,h:247,tcp:false,name:'UDP · 独立数据报',color:gold}].map(l=>{const y=l.y+113;return <g key={l.name}>
+ <rect x="22" y={l.y} width="1156" height={l.h} rx="18" fill={l.tcp?'#eaf1e8':'#f4ecdc'} stroke={l.tcp?'#b9d1c0':'#d9c9a6'}/><Label x={42} y={l.y+26} anchor="start" size={19} color={l.color}>{l.name}</Label><Label x={800} y={l.y+25} anchor="end" size={12}>{l.tcp?'首部至少 20 字节（不含 IP 等）':'首部 8 字节（不含 IP 等）'}</Label>
+ <path d={`M110 ${y}H735`} fill="none" stroke="#abc1b5" strokeWidth="5"/>
+ <ArtSprite art="studentA" x={32} y={y-75} w={62} h={75}/><ArtSprite art="laptop" x={77} y={y-20} w={72} h={54}/><Label x={112} y={y+57} size={14}>小安 · 发送应用</Label>
+ <ArtSprite art="networkRouter" x={410} y={y-26} w={85} h={57}/><Label x={450} y={y+55} size={13}>已有 IP 网络</Label><ArtSprite art="server" x={700} y={y-35} w={64} h={77}/><Label x={732} y={y+48} size={13}>接收主机</Label>
+ <rect x="828" y={l.y+15} width="333" height={l.h-30} rx="14" fill="#fffdf5" stroke={l.color}/>{packet(l.tcp,y)}
+ </g>;})}
+ <Label x={846} y={131} anchor="start" size={16}>TCP 字节接收记录</Label><Label x={1145} y={151} anchor="end" size={11}>{read?'已读字节仍保留作教学记录':'后到字节可暂存，不能越过缺口'}</Label>
+ {'ABCDEF'.split('').map((v,i)=>{const received=state.tcpReceived.includes(Math.floor(i/2)),contiguous=i<stream.length,consumed=i<read.length;return <g key={i} data-compare-byte={v} data-received={received} data-contiguous={contiguous}><rect x={846+i*48} y="166" width="42" height="39" rx="8" fill={consumed?'#e9e9df':contiguous?'#c8e4d5':received?'#f7dca0':'#f4f0e5'} stroke={received?contiguous?teal:gold:'#c7c9bf'} strokeDasharray={received?'':'4 3'}/><Label x={867+i*48} y={191} size={19}>{received?v:'·'}</Label><Label x={867+i*48} y={222} size={10}>{1001+i}</Label></g>;})}
+ <Label x={846} y={249} anchor="start" size={15}>下一期待：{next}</Label><Label x={846} y={275} anchor="start" size={14}>当前可读：{pending||'暂无'}</Label><Label x={846} y={302} anchor="start" size={14}>应用读取：{state.tcpReads.join(' | ')||'尚未开始'}</Label><Label x={846} y={331} anchor="start" size={12}>{state.tcpError?'应用超时终止，本次传输失败':'黄色 = 乱序暂存；绿色 = 连续已接收'}</Label>
+ <rect x="42" y="282" width="756" height="60" rx="11" fill="#fffdf5"/><Label x={56} y={305} anchor="start" size={12}>两端状态：{state.client} / {state.server}</Label><Label x={56} y={329} anchor="start" size={13}>发送端已知 ACK：{['CLOSED','SYN-SENT'].includes(state.client)?'尚未收到':state.ackReceived}　｜　重传：{state.tcpRetransmits} 次</Label><Label x={779} y={329} anchor="end" size={12}>{state.tcpError?'连接失败':ready?'连接已建立':'握手尚未完成'}</Label>
+ <Label x={846} y={416} anchor="start" size={16}>UDP 应用的收件顺序</Label>
+ {state.udpReceived.length?state.udpReceived.map((id,i)=><g key={i} data-compare-datagram={id}><rect x={846+i%3*99} y={433+Math.floor(i/3)*53} width="90" height="43" rx="9" fill="#fff0c8" stroke={gold}/><Label x={891+i%3*99} y={458+Math.floor(i/3)*53} size={18}>{COMPARE_DATA[id]}</Label><Label x={891+i%3*99} y={471+Math.floor(i/3)*53} size={10}>数据报 #{id+1}</Label></g>):<Label x={846} y={458} anchor="start" size={14}>尚未收到数据报</Label>}
+ <Label x={846} y={555} anchor="start" size={13}>{s.config.udpRecovery?'额外应用协议：编号、补发、去重':'没有额外的应用排序或补发机制'}</Label><Label x={846} y={582} anchor="start" size={14}>{s.config.udpRecovery?'应用重组：'+(state.udpRebuilt||'尚未收齐整理'):'各份数据报的边界仍然保留'}</Label>
+ <rect x="42" y="553" width="756" height="50" rx="11" fill="#fffdf5"/><Label x={56} y={574} anchor="start" size={13}>UDP 协议无握手、无逐报文 ACK、无自动重传</Label><Label x={56} y={594} anchor="start" size={12}>额外应用请求：{state.appRequests} 次　｜　应用补发：{state.udpRetries} 次（不是 UDP 自带）</Label>
+ <rect x="22" y="637" width="1156" height="133" rx="18" fill="#e7eadb"/><ArtSprite art="studentB" x={34} y={650} w={96} h={106}/><Label x={151} y={669} anchor="start" size={18}>小白要分清：收到了、排好了、读到了</Label><Label x={151} y={701} anchor="start" size={16}>{m?.kind==='ack'?'ACK 是 TCP 接收确认，不是接收应用已经阅读或保存的证明。':s.key==='boundary'?'UDP 保留数据报边界；TCP 应用用自己的格式划分消息。':state.tcpError?'网络持续故障时，可靠机制也可能无法完成交付；应处理失败。':'同样的丢失与乱序，协议提供的服务不同，应用承担的工作也不同。'}</Label><Label x={151} y={733} anchor="start" size={13}>AB / CD / EF 是 6 个 ASCII 字节；编号是教学标签。上下两条分别重放同一网络条件。</Label><Label x={151} y={756} anchor="start" size={12}>未模拟全套定时、拥塞窗口与吞吐量；基础 UDP 也需要上层适当控制发送速率。</Label>
+ </g>;
+});
+const story=compareStoryRun();
+export default function TransportCompareStoryScene({step,p}:SceneProps){return <TransportCompareDiagram step={story[Math.min(step,story.length-1)]} p={p}/>;}

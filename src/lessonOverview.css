@@ -1,0 +1,198 @@
+.lesson-overview {
+  margin: 0 0 18px;
+  border: 1px solid #c9d8c4;
+  border-radius: 12px;
+  background: #f2f6ed;
+  overflow: hidden;
+}
+.overview-mission {
+  font-size: clamp(1.2rem, 2.4vw, 1.7rem);
+  line-height: 1.45;
+  padding: 16px 18px 8px;
+  margin: 0;
+  color: #164d45;
+}
+.overview-phases {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 0 18px 12px;
+}
+.overview-phases button {
+  position: relative;
+  border: 1px solid #c6d6c2;
+  border-radius: 7px;
+  background: #eaf0e2;
+  padding: 6px 12px;
+  color: #43634e;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.overview-phases button + button {
+  margin-left: 12px;
+}
+.overview-phases button + button:before {
+  content: "→";
+  position: absolute;
+  left: -17px;
+  color: #71866f;
+}
+.overview-phases button[aria-current="step"] {
+  background: #125f50;
+  border-color: #125f50;
+  color: #fffef2;
+  font-weight: 650;
+}
+.overview-map {
+  background: linear-gradient(160deg, #fffaf0, #edf4e8);
+  overflow-x: auto;
+}
+.overview-map > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 280px;
+}
+.overview-zoom-button {
+  display: none;
+}
+.overview-route-caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 16px;
+  background: #edf4e8;
+  color: #285c50;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.overview-route-caption i {
+  width: 22px;
+  border-top: 3px solid #0f7c68;
+  flex-shrink: 0;
+}
+.overview-state {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  border-top: 1px solid #d7dfd0;
+  padding: 10px 16px;
+  background: #e4efdf;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  min-height: 45px;
+}
+.overview-state strong {
+  color: #225c49;
+  flex-shrink: 0;
+}
+.overview-connection {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  color: #31584e;
+  font-size: 0.86rem;
+}
+.overview-connection > span {
+  flex-shrink: 0;
+  color: #687b65;
+}
+.overview-connection strong {
+  color: #205c4f;
+}
+.overview-connection p {
+  margin: 0;
+  flex: 1 1 380px;
+  color: #4d6659;
+}
+.action-story .action-head h2 {
+  font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+}
+.action-story .action-head {
+  margin-bottom: 9px;
+}
+.action-story .action-controls {
+  background: #fffef8;
+  border: 1px solid #d0dbc9;
+  border-radius: 9px;
+  padding: 9px;
+  box-shadow: 0 3px 16px #25493515;
+}
+.action-story .action-stage > svg {
+  max-height: 350px;
+}
+.action-story .action-cue {
+  margin: 9px 0;
+  font-size: 1rem;
+}
+.action-story .action-object {
+  display: none;
+}
+.action-story .action-body {
+  margin-top: 11px;
+}
+@media (max-width: 620px) {
+  .overview-mission {
+    padding: 12px 10px 8px;
+  }
+  .overview-phases {
+    padding: 0 10px 10px;
+    gap: 5px;
+  }
+  .overview-phases button {
+    font-size: 0.8rem;
+    padding: 5px 7px;
+  }
+  .overview-phases button + button {
+    margin-left: 8px;
+  }
+  .overview-phases button + button:before {
+    left: -13px;
+  }
+  .overview-map > svg {
+    min-width: 0;
+  }
+  .overview-map.overview-zoom > svg {
+    min-width: 850px;
+    max-height: none;
+  }
+  .overview-zoom-button {
+    display: block;
+    margin: 7px 10px;
+    padding: 4px 9px;
+    font-size: 0.8rem;
+  }
+  .overview-state {
+    padding: 8px 10px;
+    display: block;
+  }
+  .overview-state strong {
+    display: block;
+    margin-bottom: 3px;
+  }
+  .overview-connection {
+    padding: 8px 10px;
+  }
+  .action-story .action-controls {
+    position: static;
+  }
+}
+@media (max-height: 820px) and (min-width: 850px) {
+  .overview-map > svg {
+    max-height: 220px;
+  }
+  .overview-mission {
+    font-size: 1.3rem;
+    padding-top: 12px;
+  }
+  .overview-phases {
+    padding-bottom: 6px;
+  }
+  .overview-state {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+}

@@ -1,11 +1,77 @@
+import {aggregationQuestions} from './aggregationLesson';
+import {wifiQuestions} from './wifiLesson';
+import {compareQuestions} from './transportCompareLesson';
+import {vpnQuestions} from './vpnLesson';
+import {hsrpQuestions} from './hsrpLesson';
+import {ipv6Questions} from './ipv6Lesson';
+import {aclQuestions} from './aclLesson';
+import {interVlanQuestions} from './interVlanLesson';
+import {journeyQuizBank} from './journeyLesson';
+import {emailQuestions} from './emailLesson';
+import {ftpQuestions} from './ftpLesson';
+import {httpQuestions} from './httpLesson';
+import {dhcpQuestions} from './dhcpLesson';
+import {dhcpRelayQuestions} from './dhcpRelayLesson';
+import {dnsQuestions} from './dnsLesson';
+import {congestionQuestions} from './tcpCongestionLesson';
+import {flowQuestions} from './tcpFlowLesson';
+import {reliableQuestions} from './reliableLesson';
+import {teardownQuestions} from './teardownLesson';
+import {handshakeQuestions} from './handshakeLesson';
+import {portsQuestions} from './portsLesson';
+import {fragmentQuestions} from './fragmentLesson';
 import {vlanQuestions} from './vlanLesson';
 import {stpQuestions} from './stpLesson';
 import {channelQuestions} from './channelLesson';
 import {ipQuizBank} from './ipLesson';
+import {arpQuestions} from './arpLesson';
+import {routingQuestions} from './routingLesson';
+import {staticRouteQuestions} from './staticRouteLesson';
+import {ripQuestions} from './ripLesson';
+import {ripCampusQuestions} from './ripCampusLesson';
+import {ospfQuestions} from './ospfLesson';
+import {icmpQuestions} from './icmpLesson';
+import {natQuestions} from './natLesson';
+import {staticNatQuestions} from './staticNatLesson';
+import {dynamicNatQuestions} from './dynamicNatLesson';
+import {arpAttackQuestions} from './arpAttackLesson';
 export type Question={q:string;answers:string[];correct:number;why:string};
 const q=(q:string,answers:string[],correct:number,why:string):Question=>({q,answers,correct,why});
 // Each independently selectable lesson owns a set of questions; no medium-wide fallback.
 export const quizBank:Record<string,Question[]>={
+ 'wifi/connect':wifiQuestions,
+ 'comparison/udp-tcp':compareQuestions,
+ 'vpn/tunnel':vpnQuestions,
+ 'hsrp/failover':hsrpQuestions,
+ 'routing/aggregate':aggregationQuestions,
+ 'ipv6/address':ipv6Questions,
+ 'acl/filter':aclQuestions,
+ 'intervlan/svi':interVlanQuestions,
+ ...journeyQuizBank,
+ 'dns/resolve':dnsQuestions,
+ 'dhcp/lease':dhcpQuestions,
+ 'dhcp/relay':dhcpRelayQuestions,
+ 'http/page':httpQuestions,
+ 'ftp/transfer':ftpQuestions,
+ 'email/journey':emailQuestions,
+ 'tcp/handshake':handshakeQuestions,
+ 'tcp/teardown':teardownQuestions,
+ 'tcp/congestion':congestionQuestions,
+ 'tcp/flow':flowQuestions,
+ 'tcp/reliable':reliableQuestions,
+ 'endpoints/ports':portsQuestions,
+ 'datagram/fragment':fragmentQuestions,
+ 'arp/resolution':arpQuestions,
+ 'routing/lookup':routingQuestions,
+ 'routing/static':staticRouteQuestions,
+ 'routing/rip':ripQuestions,
+ 'routing/rip-campus':ripCampusQuestions,
+ 'routing/ospf':ospfQuestions,
+ 'icmp/trace':icmpQuestions,
+ 'nat/pat':natQuestions,
+ 'nat/static':staticNatQuestions,
+ 'nat/dynamic':dynamicNatQuestions,
+ 'arp/spoofing':arpAttackQuestions,
  'vlan/isolation':vlanQuestions,
  'stp/tree':stpQuestions,
  'etherchannel/bundle':channelQuestions,

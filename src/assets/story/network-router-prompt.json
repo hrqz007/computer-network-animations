@@ -1,0 +1,9 @@
+{
+  "asset": "objects/networkRouter.png",
+  "date": "2026-10-24",
+  "tool": "built-in image_gen",
+  "type": "AI-generated schematic router icon; not a device photograph",
+  "transparent_background": true,
+  "generation_prompt": "Standalone transparent PNG educational router topology icon: one teal cylindrical router, ivory directional arrows, discreet ports and indicators; warm hand-painted 3D style, three-quarter view, no text, antenna, branding or other objects. Clean silhouette for a cream/sage networking lesson.",
+  "final_edit_prompt": "Keep body style, colors, ports and view. Correct routing arrows to include inward and outward directions. Remove outside glow, haze and background; transparent clean cutout. Device and arrows opaque. No text. Interface count is schematic; use the lesson wiring table for actual hardware."
+}

@@ -1,0 +1,27 @@
+import {useEffect,useMemo,useState} from 'react';
+import {useSignalClock} from './EncodingControls';
+import {RipDiagram} from './RipScene';
+import RipNotes from './RipNotes';
+import {RIP_DEFAULT,RIP_PHASES,RIP_ROUTERS,ripPreset,ripRun,ripFrame,ripCaption} from './ripModel';
+import type {RipConfig,RipPreset,RipRouter} from './ripModel';
+const presets:[RipPreset,string][]=[['normal','三台启用，观察两轮'],['middle-off','从启动就不启用 R2 的 RIP'],['omitted','R3 漏宣告 B 网段'],['first-wave','只观察到第一轮结束']];
+const groups=[{title:'① 先有直连，再启用学习',start:0,end:3},{title:'② 一跳一跳传递信息',start:3,end:11},{title:'③ 用户数据往返验证',start:11,end:18}];
+export default function RipLab(){
+ const [config,setConfig]=useState<RipConfig>(RIP_DEFAULT),[preset,setPreset]=useState<RipPreset|null>('normal'),[router,setRouter]=useState<RipRouter>('R1'),[stepMode,setStepMode]=useState(true),clock=useSignalClock(72),run=useMemo(()=>ripRun(config),[config]);
+ const phase=Math.min(17,Math.floor(clock.position/4)),p=clock.position>=72?1:Math.min(1,(clock.position-phase*4)/3.76),frame=ripFrame(run,phase,p);
+ useEffect(()=>{if(stepMode&&clock.running&&p===1)clock.seek(phase*4+3.999);},[stepMode,clock.running,p,phase,clock.seek]);
+ function change(next:Partial<RipConfig>){setConfig(c=>({...c,...next}));setPreset(null);clock.reset();}
+ function choose(id:RipPreset){setConfig(ripPreset(id));setPreset(id);clock.reset();}
+ function play(){if(stepMode&&p===1)clock.seek(phase*4);clock.toggle();}
+ return <>
+  <div className="route-presets" role="group" aria-label="RIP 学习对照预设">{presets.map(([id,label])=><button key={id} aria-pressed={preset===id} className={preset===id?'selected':''} onClick={()=>choose(id)}>{label}</button>)}</div>
+  <section className="rip-conditions"><div><h2>先预测：信息能传到两端吗？</h2><p>每次从启动重新学习；未启用协议和物理链路断开不同。这里只观察线形拓扑，暂不加入链路故障与复杂环路。</p></div><fieldset><legend>本轮启用与观察范围</legend><label><input type="checkbox" checked={config.r2Enabled} onChange={e=>change({r2Enabled:e.target.checked})}/>R2 从启动就启用 RIP</label><label><input type="checkbox" checked={config.advertiseB} onChange={e=>change({advertiseB:e.target.checked})}/>R3 宣告 B 的 192.168.30.0/24</label><label>观察到第几轮<select aria-label="RIP 观察轮次" value={config.waves} onChange={e=>change({waves:+e.target.value as 1|2})}><option value="1">第一轮结束，冻结观察</option><option value="2">第二轮结束，继续传播</option></select></label></fieldset></section>
+  <section className="experiment route-experiment rip-experiment"><div className="experiment-heading"><h2>先学路，再让请求与回复按表走</h2><span>{phase+1} / 18 步</span></div><div className="rip-diagram-scroll"><svg viewBox="0 0 1080 407" role="img" aria-label={'RIP 第 '+(phase+1)+' 步：'+RIP_PHASES[phase]}><RipDiagram run={run} phase={phase} p={p}/></svg></div><div className={'route-result '+(frame.stoppedAt?'is-warning':'')} aria-live="polite"><strong>{RIP_PHASES[phase]}</strong><p>{ripCaption(run,phase)}</p></div>
+   <div className="rip-receipts"><span>R1 学到 B 网段：<strong>{frame.r1KnowsB?'已学到':'尚未学到'}</strong></span><span>R3 学到 A 网段：<strong>{frame.r3KnowsA?'已学到':'尚未学到'}</strong></span><span>B 收到本轮请求：<strong>{frame.requestAtB?'已收到':'尚未收到'}</strong></span><span>A 收到本轮回复：<strong>{frame.replyAtA?'已收到':'尚未收到'}</strong></span></div>
+   <div className="rip-playback"><div className="arp-controls"><button disabled={phase===0} onClick={()=>clock.seek(Math.max(0,phase-1)*4+3.999)}>← 上一步</button><button className="primary" onClick={play}>{clock.running?'暂停过程':stepMode&&p===1?'重播本步':'播放过程'}</button><button disabled={phase===17} onClick={()=>clock.seek((phase+1)*4)}>下一步 →</button><button onClick={()=>clock.seek(phase*4)}>重看这一步</button><button onClick={clock.reset}>重新开始</button><label>速度<select aria-label="RIP 动画速度" value={clock.speed} onChange={e=>clock.setSpeed(+e.target.value)}><option value=".65">慢一点</option><option value="1">正常</option><option value="1.4">快一点</option></select></label></div><label><input type="checkbox" checked={stepMode} onChange={e=>{setStepMode(e.target.checked);clock.seek(phase*4);}}/>每步结束暂停，便于逐步讲解</label><p>蓝色笔记本是路由信息；绿色包裹与金色信封是用户请求、回复。点击步骤可查看其完成状态，回看会恢复那时的路由表。</p></div>
+   <div className="rip-stages">{groups.map(group=><div key={group.title}><h3>{group.title}</h3><nav aria-label={group.title}>{RIP_PHASES.slice(group.start,group.end).map((title,i)=>{const index=group.start+i;return <button key={title} className={phase===index?'selected':''} aria-current={phase===index?'step':undefined} onClick={()=>clock.seek(index*4+3.999)}><span>{index+1}</span>{title}</button>;})}</nav></div>)}</div>
+  </section>
+  <section className="rip-table" aria-label="此刻的 RIP 路由表"><div><h2>此刻各自知道什么？</h2><div className="route-device-choice" role="group" aria-label="查看哪台路由表">{RIP_ROUTERS.map(id=><button key={id} aria-pressed={router===id} className={router===id?'selected':''} onClick={()=>setRouter(id)}>{id}</button>)}</div></div><div className="route-table-scroll"><table><thead><tr><th>来源</th><th>目的网段</th><th>表中距离</th><th>下一跳</th><th>出接口</th></tr></thead><tbody>{frame.tables[router].map(row=><tr key={row.network} data-rip-table-network={row.network} data-rip-kind={row.kind}><td>{row.kind==='C'?'C · 直连':'R · RIP'}</td><td>{row.network}</td><td>{row.kind==='C'?'直接连接':'RIP '+row.distance+' 跳'}</td><td>{row.via??'直接交付'}</td><td>{row.port}</td></tr>)}</tbody></table></div><p>本表省略接口本机 L /32 等信息，只展示四个实验网段。R1 的 B 网段记录正常为 [120/2]，R2 为 [120/1]：120 是管理距离，后一个数才是 RIP 度量。从 A 发出的数据经过 R1、R2、R3 三台路由器，与 R1 表中剩余的 2 跳视角不同。</p></section>
+  <RipNotes config={config}/>
+ </>;
+}

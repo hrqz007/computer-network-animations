@@ -1,0 +1,87 @@
+.action-story.unified-story {
+  max-width: 1180px;
+}
+body:has(.unified-story) .site-header .header-actions > button + button {
+  display: none;
+}
+.unified-mission {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: #426455;
+}
+.unified-story .overview-phases {
+  padding: 0 0 12px;
+}
+.unified-story .action-stage {
+  background: #fbf9ee;
+  border-color: #ccd9bf;
+}
+.unified-story .action-stage > svg {
+  max-height: none;
+}
+.unified-story .action-stage text {
+  font-family: inherit;
+}
+.unified-story .action-head h2 {
+  font-size: 1.35rem;
+}
+.unified-story .action-cue {
+  margin: 8px 0;
+}
+.unified-screen-button {
+  font-size: 0.85rem;
+  padding: 5px 10px;
+  flex-shrink: 0;
+}
+.unified-story:fullscreen {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  padding: 10px 18px;
+  margin: 0;
+  overflow: auto;
+  background: #fffdf5;
+  border: 0;
+  border-radius: 0;
+}
+.unified-story:fullscreen .unified-mission {
+  display: none;
+}
+.unified-story:fullscreen .overview-phases {
+  padding-bottom: 6px;
+}
+.unified-story:fullscreen .overview-phases button {
+  padding: 4px 10px;
+  font-size: 0.82rem;
+}
+.unified-story:fullscreen .action-head {
+  margin-bottom: 6px;
+}
+.unified-story:fullscreen .action-head h2 {
+  font-size: 1.18rem;
+}
+.unified-story:fullscreen .action-stage > svg {
+  max-height: calc(100dvh - 220px);
+}
+.unified-story:fullscreen .action-cue {
+  font-size: 0.9rem;
+  margin: 5px 0;
+}
+.unified-story:fullscreen .action-controls {
+  padding: 6px;
+}
+@media (max-width: 620px) {
+  .unified-story .action-head h2 {
+    font-size: 1.06rem;
+  }
+  .unified-story .action-stage.action-zoom > svg {
+    min-width: 1000px;
+  }
+  .unified-story .overview-phases {
+    gap: 5px;
+  }
+  .unified-story .overview-phases button {
+    font-size: 0.78rem;
+  }
+}

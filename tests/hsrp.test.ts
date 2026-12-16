@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {HSRP_DEFAULT,HSRP_IP,HSRP_PRESETS,hsrpPreset,hsrpRun,hsrpStoryRun,hsrpFrame,hsrpForward} from '../src/hsrpModel';
+import {hsrpQuestions,hsrpChapters} from '../src/hsrpLesson';
+const run=(id:string)=>hsrpRun(hsrpPreset(id));
+const at=(id:string,key:string)=>run(id).find(s=>s.key===key)!;
+test('HSRP explicit v1 group 1 identity is stable across every preset',()=>{
+ assert.equal(HSRP_IP.mac,'0000.0c07.ac01');assert.equal(HSRP_IP.vip,'192.168.1.254');
+ for(const p of HSRP_PRESETS){const steps=run(p.id);assert.equal(new Set(steps.map(s=>s.key)).size,steps.length);for(const s of steps)assert.deepEqual(s.config,hsrpPreset(p.id));}
+});
+test('HSRP host must resolve a next hop before it can send',()=>{const s=at('normal','arp');assert.equal(hsrpForward(s.before,s.config).status,'unresolved');assert.equal(hsrpForward(s.after,s.config).status,'delivered');});
+test('HSRP snapshots do not expose ARP result before arrival',()=>{const s=at('normal','arp');assert.equal(hsrpFrame(s,.999).arp,false);assert.equal(hsrpFrame(s,1).arp,true);});
+test('HSRP healthy single group data uses active R1',()=>{const s=at('normal','result');assert.deepEqual(hsrpForward(s.after,s.config),{router:'R1',status:'delivered'});});
+test('HSRP power loss immediately blocks data but not yet standby timer expiry',()=>{const s=at('fail','fault');assert.equal(s.after.active,'R1');assert.equal(s.after.up1,false);assert.equal(hsrpForward(s.after,s.config).status,'gateway-down');assert.equal(at('fail','wait').after.elapsed,9);});
+test('HSRP standby takes over at example hold expiry without preempt',()=>{const s=at('fail','takeover');assert.equal(s.config.preempt2,false);assert.equal(s.before.active,'R1');assert.equal(s.before.elapsed,9);assert.equal(s.after.elapsed,10);assert.equal(s.after.active,'R2');assert.equal(hsrpFrame(s,.99).active,'R1');});
+test('HSRP MAC port update is distinct from ownership transfer',()=>{const s=at('fail','takeover'),learn=at('fail','learn');assert.equal(s.after.fdb,'R1');assert.equal(learn.before.fdb,'R1');assert.equal(learn.after.fdb,'R2');assert.equal(learn.before.arp,true);assert.equal(learn.after.arp,true);});
+test('HSRP virtual gateway survives R1 power loss',()=>{const s=at('fail','result');assert.deepEqual(hsrpForward(s.after,s.config),{router:'R2',status:'delivered'});});
+test('HSRP real gateway does not follow the virtual identity',()=>{const s=at('real','result');assert.equal(s.after.active,'R2');assert.deepEqual(hsrpForward(s.after,s.config),{router:'R1',status:'gateway-down'});});
+test('HSRP restored higher priority does not seize active without preempt',()=>{assert.equal(at('restore','restore').after.up1,true);assert.equal(at('restore','preempt').after.active,'R2');assert.equal(at('restore','result').after.fdb,'R2');});
+test('HSRP preempt only changes role at completed exchange',()=>{const s=at('preempt','preempt');assert.equal(s.before.active,'R2');assert.equal(s.after.active,'R1');assert.equal(hsrpFrame(s,.5).active,'R2');assert.equal(at('preempt','result').after.fdb,'R1');});
+test('HSRP failed standby does not interrupt active data',()=>{const s=at('standby','result');assert.equal(s.after.up2,false);assert.equal(s.after.active,'R1');assert.equal(hsrpForward(s.after,s.config).status,'delivered');});
+test('HSRP cannot elect a live gateway when both are down',()=>{const s=at('both','result');assert.equal(s.after.active,null);assert.equal(hsrpForward(s.after,s.config).status,'gateway-down');assert.equal(s.after.fdb,'R1');});
+test('HSRP upstream failure alone leaves hello and priority alive',()=>{const s=at('upstream','result');assert.equal(s.after.active,'R1');assert.equal(s.after.up1,true);assert.equal(s.after.priority1,120);assert.equal(s.after.elapsed,0);assert.equal(hsrpForward(s.after,s.config).status,'upstream-down');});
+test('HSRP tracked upstream needs effective priority and preempt',()=>{const s=at('track','result');assert.equal(s.after.priority1,90);assert.equal(s.after.active,'R2');assert.equal(s.after.elapsed,0);assert.equal(hsrpForward(s.after,s.config).status,'delivered');});
+test('HSRP lower priority alone does not preempt active',()=>{const s=at('no-preempt','result');assert.equal(s.after.priority1,90);assert.equal(s.after.active,'R1');assert.equal(hsrpForward(s.after,s.config).status,'upstream-down');});
+test('HSRP insufficient decrement does not preempt active',()=>{const s=at('small','result');assert.equal(s.after.priority1,110);assert.equal(s.after.active,'R1');});
+test('HSRP custom effective priority changes actual outcome',()=>{const c={...hsrpPreset('track'),priority:150};const steps=hsrpRun(c),s=steps.at(-1)!;assert.equal(s.after.priority1,120);assert.equal(s.after.active,'R1');assert.equal(hsrpForward(s.after,c).status,'upstream-down');const c2={...c,decrement:60},s2=hsrpRun(c2).at(-1)!;assert.equal(s2.after.active,'R2');assert.equal(hsrpForward(s2.after,c2).status,'delivered');});
+test('HSRP equal effective priority is not treated as strictly higher',()=>{const s=hsrpRun({...hsrpPreset('track'),decrement:20}).at(-1)!;assert.equal(s.after.priority1,100);assert.equal(s.after.active,'R1');});
+test('HSRP invalid classroom numeric conditions reject the run',()=>{for(const priority of [NaN,100,256,120.5])assert.throws(()=>hsrpRun({...HSRP_DEFAULT,priority}));for(const decrement of [0,101,1.5,NaN])assert.throws(()=>hsrpRun({...HSRP_DEFAULT,decrement}));assert.throws(()=>hsrpPreset('absent'));});
+test('HSRP runs and snapshots are isolated from later config mutation',()=>{const c={...HSRP_DEFAULT},steps=hsrpRun(c);c.priority=190;assert.equal(steps[0].config.priority,120);const last=steps.at(-1)!;last.after.active=null;assert.equal(steps[0].after.active,'R1');assert.equal(run('fail').at(-1)!.after.active,'R2');});
+test('HSRP story has 33 unique scenes, 8 chapters and 18 explained questions',()=>{const s=hsrpStoryRun();assert.equal(s.length,33);assert.equal(new Set(s.map(v=>v.title)).size,33);assert.equal(hsrpChapters.length,8);assert.equal(hsrpQuestions.length,18);assert.ok(s.every(v=>v.body.length>30&&v.cue.length>15));assert.ok(hsrpQuestions.every(q=>q.correct>=0&&q.correct<q.answers.length&&q.why.length>15));});
