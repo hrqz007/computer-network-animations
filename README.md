@@ -36,7 +36,7 @@ An interactive computer networking lab for undergraduate teaching, organized aro
 
 ## 直接使用离线版
 
-1. 在 [Releases](https://github.com/hrqz007/computer-network-animations/releases/latest) 下载文件名以 `-offline.zip` 结尾的离线包。v0.2.0 包含五层共 78 个演示。
+1. 在 [Releases](https://github.com/hrqz007/computer-network-animations/releases/latest) 下载文件名以 `-offline.zip` 结尾的离线包。v0.2.1 包含五层共 78 个演示。
 2. 解压后，用较新的 Chrome、Edge 或 Firefox 打开 `计算机网络原理实验室.html`。
 3. 在统一主页按层次选择演示。单个 HTML 已嵌入运行所需的脚本、样式与教学插画。
 
@@ -94,7 +94,9 @@ scripts/portable.mjs         离线单文件打包
 scripts/build-teaching-map.mjs  教学地图生成
 ```
 
-## 许可证
+## 版权声明与开源许可
+
+Copyright (c) 2026 包头师范学院-人工智能科研虚拟教研室、计算机网络课程教学团队
 
 源码采用 [MIT](LICENSE)。项目自有文案、程序绘图与可许可的教学插画权利一并按 MIT 提供；第三方数据、软件及外链资料适用各自许可，详见[素材与数据来源](THIRD_PARTY_NOTICES.md)。
 

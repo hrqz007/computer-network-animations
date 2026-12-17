@@ -61,7 +61,7 @@ import CableMap from './CableMap';
 import SpaceNetwork from './SpaceNetwork';
 import ExtensionNotes from './ExtensionNotes';
 function readRoute(){if(location.hash==='#/network/ipv4/subnet')history.replaceState(null,'','#/network/ipv4/address');return location.hash;}
-function useRoute(){const [hash,setHash]=useState(readRoute);useEffect(()=>{const cb=()=>{setHash(readRoute());window.scrollTo(0,0);};window.addEventListener('hashchange',cb);return()=>window.removeEventListener('hashchange',cb);},[]);return hash;}
+function useRoute(){const [hash,setHash]=useState(readRoute);useEffect(()=>{const cb=()=>{setHash(readRoute());document.getElementById('root')?.scrollTo(0,0);};window.addEventListener('hashchange',cb);return()=>window.removeEventListener('hashchange',cb);},[]);return hash;}
 export default function App(){
  const hash=useRoute();const parts=hash.replace(/^#\/?/,'').split('/');
  const validMedia=parts[0]==='physical'&&Object.hasOwn(media,parts[1]??'');const isEncoding=parts[0]==='physical'&&parts[1]==='encoding';
