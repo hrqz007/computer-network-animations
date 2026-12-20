@@ -21,7 +21,7 @@
     "typescript": "5.9.3",
     "vite": "7.3.7"
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "description": "按网络五层结构组织的计算机网络科普动画与交互实验室",
   "engines": {
     "node": ">=22.12.0"
